@@ -5,11 +5,11 @@
 //  Created by Brian Surface on 11/29/26.
 //
 import Foundation
-import Observation
+import SwiftData
 
-@Observable
+@Model
 class Note: Identifiable, Hashable {
-    let id = UUID()
+    var id = UUID()
     var title: String
     var body: String
     
