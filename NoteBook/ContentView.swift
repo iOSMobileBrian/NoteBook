@@ -6,42 +6,62 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
-    @State var notes: [Note] = [Note(title: "My 1st note", body: "body of my 1st note")]
-    @State var searchText: String = ""
+    
+    @Query(sort: \Note.title, order: .forward) private var notes: [Note]
+    @Environment(\.modelContext) private var context
+    @State private var searchText: String = ""
     var body: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 TextField("Search notes...", text: $searchText)
                 ForEach (filteredNotes) { note in
-                    NoteSummary(note: .constant(note))
-                }
-                
-            }.navigationTitle("Notes")
-                .toolbar{
+                        NoteSummary(note: .constant(note))
+                }.onDelete(perform: deleteNote)
+                } .navigationTitle("Notes")
+                  .toolbar {
                     ToolbarItem {
-                        NavigationLink {
-                            NoteSummary(note: .constant(Note(title: "", body: "")))
-                            } label: {
-                                Label("Add", systemImage: "plus")
+                        Button(action: addNote) {
+                            Label("Add", systemImage: "plus")
                             }
                         }
                     }
                 }
+                
+            }
+           
+        var filteredNotes: [Note] {
+            let notesPredicate = #Predicate<Note> {
+                $0.title.localizedStandardContains(searchText)
+            }
             
-        }
+            let descriptor = FetchDescriptor<Note>(
+                predicate: searchText.isEmpty ? nil : notesPredicate,
+                sortBy: [SortDescriptor(\Note.title, order: .forward)]
+            )
+            
+            do {
+                let filteredNotes = try context.fetch(descriptor)
+                return filteredNotes
+                
+            } catch {
+                return []
+            }
+           
+       }
+       
+        private func addNote() {
+           context.insert(Note(title: "New Note", body: "Details...."))
+       }
     
-    var filteredNotes: [Note] {
-        notes.filter { note in
-            searchText.isEmpty || note.title.lowercased().contains(searchText.lowercased())
+    private func deleteNote(at offsets: IndexSet) {
+        for index in offsets {
+            let noteToDelete = notes[index]
+            context.delete(noteToDelete)
         }
     }
-    
-    private func addNote() {
-        notes.append(Note(title: "New Note", body: "Details...."))
-    }
-    
 }
 
 #Preview {
