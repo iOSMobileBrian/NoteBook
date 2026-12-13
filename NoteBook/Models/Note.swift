@@ -13,6 +13,9 @@ class Note: Identifiable, Hashable {
     var title: String
     var body: String
     
+    @Relationship(deleteRule: .nullify, inverse: \Tag.notes)
+    var tag: Tag?
+    
     init(title: String, body: String) {
         self.title = title
         self.body = body
