@@ -21,10 +21,19 @@ struct NoteSummary: View {
                     isEditing = false
                     hideKeyboard()
                 }
+                .buttonStyle(BorderlessButtonStyle())
+                .padding()
                 
             }else{
                 TextField("Title", text: $note.title)
+                    .fontWeight(.bold)
                 TextField("Body", text: $note.body)
+                    .lineLimit(2)
+                if let tag = note.tag {
+                    Text("Tag: \(tag.name)")
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
             }
             
             
