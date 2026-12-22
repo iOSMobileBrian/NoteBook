@@ -25,10 +25,11 @@ struct NoteSummary: View {
                 .padding()
                 
             }else{
-                TextField("Title", text: $note.title)
+                Text(note.title)
                     .fontWeight(.bold)
-                TextField("Body", text: $note.body)
+                Text(note.body)
                     .lineLimit(2)
+                Text("Priority: \(note.priority?.rawValue ?? "none")")
                 if let tag = note.tag {
                     Text("Tag: \(tag.name)")
                         .font(.caption)

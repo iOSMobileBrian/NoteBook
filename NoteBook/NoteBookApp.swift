@@ -8,6 +8,9 @@
 import SwiftUI
 import SwiftData
 
+typealias Note = NotesSchemaV2.Note
+typealias Tag = NotesSchemaV2.Tag
+
 @main
 struct NoteBookApp: App {
     var body: some Scene {

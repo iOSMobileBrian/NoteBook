@@ -8,13 +8,13 @@
 import Foundation
 import SwiftData
 
-class NotebookContainer {
+actor NotebookContainer {
     @MainActor
     static func create() -> ModelContainer {
-        let schema = Schema([Note.self, Tag.self])
+        let schema = Schema(versionedSchema: NotesSchemaV2.self)
         let configuration = ModelConfiguration()
         
-        let container = try! ModelContainer(for: schema, configurations: configuration)
+        let container = try! ModelContainer(for: schema,migrationPlan: NotesMigrationPlan.self, configurations: configuration)
         if isEmpty(context: container.mainContext) {
             sampleNotes().forEach { note in
                 container.mainContext.insert(note)
